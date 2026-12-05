@@ -108,13 +108,14 @@ try {
 
     $events = admin_query(
         $conn,
-        "SELECT e.id, e.judul_event, e.kategori, e.tanggal_kegiatan, e.lokasi, e.kuota_maksimal,
-                e.biaya_pendaftaran, e.created_by, u.nama_lengkap AS pembuat,
-                COUNT(CASE WHEN p.status_bayar = 'Approved' THEN p.id END) AS kuota_terisi
-         FROM events e
-         LEFT JOIN users u ON u.id = e.created_by
-         LEFT JOIN pendaftaran p ON p.event_id = e.id
-         $scopeWhere
+        "SELECT e.id, e.judul_event, k.nama_kategori AS kategori, e.tanggal_kegiatan, e.lokasi, e.kuota_maksimal,
+                        e.biaya_pendaftaran, e.created_by, u.nama_lengkap AS pembuat,
+                        COUNT(CASE WHEN p.status_bayar = 'Approved' THEN p.id END) AS kuota_terisi
+                 FROM events e
+                 INNER JOIN kategori_event k ON k.id = e.kategori_id
+                 LEFT JOIN users u ON u.id = e.created_by
+                 LEFT JOIN pendaftaran p ON p.event_id = e.id
+                 $scopeWhere
          GROUP BY e.id
          ORDER BY e.created_at DESC, e.id DESC",
         $scopeTypes,

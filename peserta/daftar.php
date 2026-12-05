@@ -67,14 +67,15 @@ function move_validated_upload(array $file, string $directory, array $allowedMim
 
 $eventList = [];
 $eventListSql = <<<'SQL'
-    SELECT e.id, e.judul_event, e.kategori, e.deskripsi, e.tanggal_kegiatan,
-           e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran,
-           COUNT(p.id) AS jumlah_pendaftar
-    FROM events e
-    LEFT JOIN pendaftaran p ON p.event_id = e.id
+    SELECT e.id, e.judul_event, k.nama_kategori AS kategori, e.deskripsi, e.tanggal_kegiatan,
+               e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran,
+               COUNT(p.id) AS jumlah_pendaftar
+        FROM events e
+        INNER JOIN kategori_event k ON k.id = e.kategori_id
+        LEFT JOIN pendaftaran p ON p.event_id = e.id
     WHERE e.tanggal_kegiatan >= NOW()
-    GROUP BY e.id, e.judul_event, e.kategori, e.deskripsi,
-             e.tanggal_kegiatan, e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran
+    GROUP BY e.id, e.judul_event, k.nama_kategori, e.deskripsi,
+                 e.tanggal_kegiatan, e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran
     HAVING jumlah_pendaftar < e.kuota_maksimal
     ORDER BY e.tanggal_kegiatan ASC
 SQL;

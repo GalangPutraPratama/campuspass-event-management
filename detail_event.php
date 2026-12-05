@@ -13,11 +13,12 @@ if ($eventId === false || $eventId === null || $eventId < 1) {
 }
 
 $stmt = $conn->prepare(
-    "SELECT e.id, e.judul_event, e.kategori, e.deskripsi, e.tanggal_kegiatan,
-            e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran, e.narahubung,
-            e.poster_file, e.created_at, u.nama_lengkap AS pembuat_event
-     FROM events e
-     LEFT JOIN users u ON u.id = e.created_by
+    "SELECT e.id, e.judul_event, k.nama_kategori AS kategori, e.deskripsi, e.tanggal_kegiatan,
+                e.lokasi, e.kuota_maksimal, e.biaya_pendaftaran, e.narahubung,
+                e.poster_file, e.created_at, u.nama_lengkap AS pembuat_event
+         FROM events e
+         INNER JOIN kategori_event k ON k.id = e.kategori_id
+         LEFT JOIN users u ON u.id = e.created_by
      WHERE e.id = ?
      LIMIT 1"
 );

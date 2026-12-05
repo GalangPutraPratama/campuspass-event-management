@@ -12,7 +12,7 @@ $sql = "
     SELECT
         e.id,
         e.judul_event,
-        e.kategori,
+        k.nama_kategori AS kategori,
         e.tanggal_kegiatan,
         e.lokasi,
         e.kuota_maksimal,
@@ -23,12 +23,13 @@ $sql = "
             END
         ) AS kuota_terisi
     FROM events e
+    JOIN kategori_event k ON k.id = e.kategori_id
     LEFT JOIN pendaftaran p ON p.event_id = e.id
     WHERE e.tanggal_kegiatan >= NOW()
     GROUP BY
         e.id,
         e.judul_event,
-        e.kategori,
+        k.nama_kategori,
         e.tanggal_kegiatan,
         e.lokasi,
         e.kuota_maksimal,

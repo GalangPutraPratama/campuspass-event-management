@@ -18,7 +18,12 @@ $userId  = (int) ($_SESSION['user']['id'] ?? 0);
 $isAdmin = (($_SESSION['user']['role'] ?? '') === 'admin');
 
 // Cek keberadaan event dan otorisasi kepemilikan
-$stmt = $conn->prepare('SELECT * FROM events WHERE id = ?');
+$stmt = $conn->prepare(
+    'SELECT e.*, k.nama_kategori AS kategori
+     FROM events e
+     INNER JOIN kategori_event k ON k.id = e.kategori_id
+     WHERE e.id = ?'
+);
 $stmt->bind_param('i', $id);
 $stmt->execute();
 $event = $stmt->get_result()->fetch_assoc();
@@ -47,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
 
     $judul       = trim($_POST['judul_event'] ?? '');
-    $kategori    = trim($_POST['kategori'] ?? '');
+    $kategoriId  = filter_var($_POST['kategori_id'] ?? null, FILTER_VALIDATE_INT);
     $deskripsi   = trim($_POST['deskripsi'] ?? '');
     $tanggal     = trim($_POST['tanggal_kegiatan'] ?? '');
     $lokasi      = trim($_POST['lokasi'] ?? '');
@@ -55,8 +60,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $kuota       = filter_var($_POST['kuota_maksimal'] ?? null, FILTER_VALIDATE_INT);
     $biaya       = filter_var($_POST['biaya_pendaftaran'] ?? null, FILTER_VALIDATE_FLOAT);
 
-    if ($judul === '' || $kategori === '' || $deskripsi === '' || $tanggal === '' || $lokasi === '' || $narahubung === '') {
+    if ($judul === '' || $kategoriId === false || $kategoriId < 1 || $deskripsi === '' || $tanggal === '' || $lokasi === '' || $narahubung === '') {
         $errors[] = 'Semua field wajib diisi.';
+    }
+    if ($kategoriId !== false && $kategoriId > 0) {
+        $categoryStmt = $conn->prepare('SELECT id FROM kategori_event WHERE id = ?');
+        $categoryStmt->bind_param('i', $kategoriId);
+        $categoryStmt->execute();
+        $categoryExists = $categoryStmt->get_result()->fetch_assoc();
+        $categoryStmt->close();
+        if (!$categoryExists) {
+            $errors[] = 'Kategori event tidak valid.';
+        }
     }
     if ($kuota === false || $kuota < 0) {
         $errors[] = 'Kuota harus berupa angka tidak negatif.';
@@ -90,8 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!$errors) {
-        $stmt = $conn->prepare('UPDATE events SET judul_event = ?, kategori = ?, deskripsi = ?, tanggal_kegiatan = ?, lokasi = ?, kuota_maksimal = ?, biaya_pendaftaran = ?, narahubung = ?, poster_file = ? WHERE id = ?');
-        $stmt->bind_param('sssssidssi', $judul, $kategori, $deskripsi, $tanggal, $lokasi, $kuota, $biaya, $narahubung, $poster, $id);
+        $stmt = $conn->prepare('UPDATE events SET judul_event = ?, kategori_id = ?, deskripsi = ?, tanggal_kegiatan = ?, lokasi = ?, kuota_maksimal = ?, biaya_pendaftaran = ?, narahubung = ?, poster_file = ? WHERE id = ?');
+        $stmt->bind_param('sisssidssi', $judul, $kategoriId, $deskripsi, $tanggal, $lokasi, $kuota, $biaya, $narahubung, $poster, $id);
 
         if ($stmt->execute()) {
             $stmt->close();
@@ -142,14 +157,15 @@ require_once __DIR__ . '/../includes/flash.php';
             </div>
             <div class="col-md-4">
                 <label class="form-label fw-bold">Kategori</label>
-                <select class="form-select form-select-neo" name="kategori" required>
+                <select class="form-select form-select-neo" name="kategori_id" required>
+                    <option value="">Pilih kategori</option>
                     <?php
-                    $kategoriList = ['Seminar', 'Workshop', 'Lomba', 'Webinar'];
-                    $selectedKat  = $_POST['kategori'] ?? $event['kategori'];
-                    foreach ($kategoriList as $kat):
+                    $kategoriResult = $conn->query('SELECT id, nama_kategori FROM kategori_event ORDER BY nama_kategori');
+                    $selectedKatId = (string) ($_POST['kategori_id'] ?? $event['kategori_id']);
+                    while ($kategoriOption = $kategoriResult ? $kategoriResult->fetch_assoc() : null):
                     ?>
-                        <option value="<?= e($kat) ?>" <?= $selectedKat === $kat ? 'selected' : '' ?>><?= e($kat) ?></option>
-                    <?php endforeach; ?>
+                        <option value="<?= (int) $kategoriOption['id'] ?>" <?= $selectedKatId === (string) $kategoriOption['id'] ? 'selected' : '' ?>><?= e($kategoriOption['nama_kategori']) ?></option>
+                    <?php endwhile; ?>
                 </select>
             </div>
             <div class="col-12">

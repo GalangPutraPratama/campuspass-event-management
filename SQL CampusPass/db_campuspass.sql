@@ -33,7 +33,7 @@ DROP TABLE IF EXISTS `events`;
 CREATE TABLE `events` (
   `id` int(10) UNSIGNED NOT NULL,
   `judul_event` varchar(150) NOT NULL,
-  `kategori` varchar(50) NOT NULL,
+  `kategori_id` int(10) UNSIGNED NOT NULL,
   `deskripsi` text NOT NULL,
   `tanggal_kegiatan` datetime NOT NULL,
   `lokasi` varchar(150) NOT NULL,
@@ -49,11 +49,11 @@ CREATE TABLE `events` (
 -- Dumping data for table `events`
 --
 
-INSERT INTO `events` (`id`, `judul_event`, `kategori`, `deskripsi`, `tanggal_kegiatan`, `lokasi`, `kuota_maksimal`, `biaya_pendaftaran`, `narahubung`, `poster_file`, `created_by`, `created_at`) VALUES
-(1, 'Seminar Nasional AI dan Machine Learning 2026', 'Seminar', 'Seminar nasional membahas perkembangan Artificial Intelligence dan Machine Learning di dunia pendidikan dan industri.', '2026-11-25 09:00:00', 'Aula Utama Kampus', 50, 25000.00, 'Galang - 081234567890', '2ffdada774d7cd9e4f384df4e7198bd4.jpg', 1, '2026-11-20 08:47:39'),
-(2, 'Workshop UI/UX Design untuk Pemula', 'Workshop', 'Workshop dasar perancangan UI/UX menggunakan prinsip desain modern dan berorientasi pada pengguna.', '2026-11-28 08:30:00', 'Lab Komputer FIK', 40, 15000.00, 'Kenzi - 081234567891', '85843af30fe446708749bc9b47bab424.jpg', 2, '2026-11-20 08:47:39'),
-(3, 'Lomba Hackathon Nasional 2026', 'Lomba', 'Kompetisi pengembangan solusi digital untuk menyelesaikan masalah di lingkungan kampus.', '2026-12-05 08:00:00', 'Gedung Rektorat', 50, 0.00, 'Delia - 081234567892', '55a2ca437d7cb2feec5d5c2656fb976e.jpg', 3, '2026-11-20 08:47:39'),
-(4, 'Piala Rektor 2026', 'Lomba', 'lomba caturan caturin', '2026-12-31 20:21:00', 'Selasar FIK', 67, 5000.00, 'Kenzi Syahkhalid Putra Tito', 'ec12cf194ffbc5cc4569347b85beab98.png', 1, '2026-11-23 13:23:08');
+INSERT INTO `events` (`id`, `judul_event`, `kategori_id`, `deskripsi`, `tanggal_kegiatan`, `lokasi`, `kuota_maksimal`, `biaya_pendaftaran`, `narahubung`, `poster_file`, `created_by`, `created_at`) VALUES
+(1, 'Seminar Nasional AI dan Machine Learning 2026', 1, 'Seminar nasional membahas perkembangan Artificial Intelligence dan Machine Learning di dunia pendidikan dan industri.', '2026-11-25 09:00:00', 'Aula Utama Kampus', 50, 25000.00, 'Galang - 081234567890', '2ffdada774d7cd9e4f384df4e7198bd4.jpg', 1, '2026-11-20 08:47:39'),
+(2, 'Workshop UI/UX Design untuk Pemula', 2, 'Workshop dasar perancangan UI/UX menggunakan prinsip desain modern dan berorientasi pada pengguna.', '2026-11-28 08:30:00', 'Lab Komputer FIK', 40, 15000.00, 'Kenzi - 081234567891', '85843af30fe446708749bc9b47bab424.jpg', 2, '2026-11-20 08:47:39'),
+(3, 'Lomba Hackathon Nasional 2026', 3, 'Kompetisi pengembangan solusi digital untuk menyelesaikan masalah di lingkungan kampus.', '2026-12-05 08:00:00', 'Gedung Rektorat', 50, 0.00, 'Delia - 081234567892', '55a2ca437d7cb2feec5d5c2656fb976e.jpg', 3, '2026-11-20 08:47:39'),
+(4, 'Piala Rektor 2026', 3, 'lomba caturan caturin', '2026-12-31 20:21:00', 'Selasar FIK', 67, 5000.00, 'Kenzi Syahkhalid Putra Tito', 'ec12cf194ffbc5cc4569347b85beab98.png', 1, '2026-11-23 13:23:08');
 
 -- --------------------------------------------------------
 
@@ -182,6 +182,7 @@ INSERT INTO `users` (`id`, `nama_lengkap`, `email`, `password`, `role`, `created
 --
 ALTER TABLE `events`
   ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_events_kategori` (`kategori_id`),
   ADD KEY `fk_events_user` (`created_by`);
 
 --
@@ -259,6 +260,7 @@ ALTER TABLE `users`
 -- Constraints for table `events`
 --
 ALTER TABLE `events`
+  ADD CONSTRAINT `fk_events_kategori` FOREIGN KEY (`kategori_id`) REFERENCES `kategori_event` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_events_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
