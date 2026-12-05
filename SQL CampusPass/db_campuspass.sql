@@ -170,8 +170,8 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `nama_lengkap`, `email`, `password`, `role`, `created_at`) VALUES
 (1, 'Galang Putra Pratama', 'galang@campuspass.test', '$2y$10$ZxBY59rXDRyKELqnYADdBOsHRfsZAPD7eaiuPG9l5Tb8gk3oJXOAy', 'admin', '2026-11-20 05:35:00'),
-(2, 'Kenzi Alkhalid Syahputra', 'kenzi@campuspass.test', 'kenzi123', 'panitia', '2026-11-20 08:47:39'),
-(3, 'Delia Ayu Nandhita', 'delia@campuspass.test', 'dummy_password_delia', 'panitia', '2026-11-20 08:47:39');
+(2, 'Kenzi Alkhalid Syahputra', 'kenzi@campuspass.test', '$2y$10$m9dkTt/buz/4KsDENkenvOyTRuH1.kYMQoEADfMv4FIvsAwdS.sKy', 'panitia', '2026-11-20 08:47:39'),
+(3, 'Delia Ayu Nandhita', 'delia@campuspass.test', '$2y$10$dSRV4DEdmYLWSeZKjiCVleI307zCTFjhYqwSi3ia9IWuwhoolzmIG', 'panitia', '2026-11-20 08:47:39');
 
 --
 -- Indexes for dumped tables
